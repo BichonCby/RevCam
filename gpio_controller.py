@@ -1,5 +1,5 @@
 # gpio_controller.py
-import threading
+#import threading
 import time
 import os
 import RPi.GPIO as GPIO
@@ -20,13 +20,6 @@ class GPIOController:
     MODE_AFF_VOLUME = 7
     MODE_AFF_ALARM_ON_OFF = 8
     
-    # constantes pour mettre en corelation l'IHM et le GPIO
-    BOUTON_PLUS = 1
-    BOUTON_MOINS = 0
-    BOUTON_SNOOZE = 2
-    BOUTON_MODE = 3
-    BOUTON_LOVE = 4
-
     
     def __init__(self, audio_manager, camera_manager, display_manager=None,playlist_manager=None,led_callback=None):
         self.audio_manager = audio_manager
@@ -42,6 +35,7 @@ class GPIOController:
         self.pin_btn_love = config.get("GPIO", "PIN_BTN_LOVE")
         self.pin_led_green = config.get("GPIO", "PIN_LED_GREEN")
         self.pin_led_red = config.get("GPIO", "PIN_LED_RED")
+        self.pin_led_orange = config.get("GPIO", "PIN_LED_ORANGE")
         #etat synthetise des bouton IHM et GPIO
         self.bplus = False
         self.bmoins = False
@@ -56,13 +50,6 @@ class GPIOController:
             self.pin_btn_mode : False,
             self.pin_btn_love : False
             }
-        self.pushed_cpt ={
-            self.pin_btn_volume_up : 0,
-            self.pin_btn_volume_down : 0,
-            self.pin_btn_alarm_set : 0,
-            self.pin_btn_mode : 0,
-            self.pin_btn_love : 0
-            }
         self.pushed_GPIO ={
             self.pin_btn_volume_up : False,
             self.pin_btn_volume_down : False,
@@ -75,18 +62,17 @@ class GPIOController:
         self.alarm_hour = config.get("alarm", "hour")
         self.alarm_minute = config.get("alarm", "minute")
         self.alarm_enabled = config.get("alarm", "enabled")
+        self.last_alarm_triggered = None
         self.cpt_mode = 50
         self.music_mode = False
-        self.disk_full = False
         self.cpt_run = 0
         self.timer_blink = 5
         self.state_blink = False
         self.led = {
             "green" : {"req" : False, "timer":-1, "state" : False, "blink" : False},
-            "red" : {"req" : False, "timer":-1, "state" : False, "blink" : False}
+            "red" : {"req" : False, "timer":-1, "state" : False, "blink" : False},
+            "orange" : {"req" : False, "timer":-1, "state" : False, "blink" : False}
         }
-        # Callbacks pour l'interface graphique
-        self.status_callbacks = []
         
         self._setup_gpio()
     
@@ -104,6 +90,7 @@ class GPIOController:
         # Configuration des LEDs (sorties)
         GPIO.setup(self.pin_led_green, GPIO.OUT, initial=GPIO.LOW)
         GPIO.setup(self.pin_led_red, GPIO.OUT, initial=GPIO.LOW)
+        GPIO.setup(self.pin_led_orange, GPIO.OUT, initial=GPIO.LOW)
         
         # Variables anti-rebond
         self.last_press = {
@@ -113,7 +100,7 @@ class GPIOController:
             self.pin_btn_mode: 0,
             self.pin_btn_love: 0
         }
-        self.debounce_time = 0.3  # 300 ms
+        self.debounce_time = 0.0  # 300 ms #remis a zero, a tester TODO
     
     def manage_led(self):
         #Pour l'instant une Led pour la musique ON, une autre pour un probleme disk    
@@ -129,15 +116,11 @@ class GPIOController:
                 self.led[i]["req"] = False
             self.led[i]["state"] = self.led[i]["req"] and (self.state_blink or not self.led[i]["blink"])
         
-        #GPIO.output(self.pin_led_green, GPIO.HIGH if self.led_camera_state else GPIO.LOW)
-        #GPIO.output(self.pin_led_red, GPIO.HIGH if self.disk_full else GPIO.LOW)
         GPIO.output(self.pin_led_green, GPIO.HIGH if self.led["green"]["state"] else GPIO.LOW)
         GPIO.output(self.pin_led_red, GPIO.HIGH if self.led["red"]["state"] else GPIO.LOW)
+        GPIO.output(self.pin_led_orange, GPIO.HIGH if self.led["orange"]["state"] else GPIO.LOW)
         if self.led_callback:
-            self.led_callback(self.led["green"]["state"],self.led["red"]["state"])
-            #print("envoi callback")
-        #else:
-            #print("PB")
+            self.led_callback(self.led["green"]["state"],self.led["red"]["state"],self.led["orange"]["state"])
             
     def set_led(self, led_name, req, timer = -1,blink=False):
         #fonction generique pour activer ou desactiver une led
@@ -152,7 +135,6 @@ class GPIOController:
             free_space = stat.f_bavail * stat.f_frsize
             free_gb = free_space / (1024**3)
             if free_gb < 0.5:#0.5:  # Moins de 500MB
-                self.disk_full = True
                 self.set_led("red",True)
                 if self.display_manager:
                     pass
@@ -186,7 +168,6 @@ class GPIOController:
             return
         
         self.last_press[pin] = current_time
-        #self.pushed_cpt = max(self.pushed_cpt,3)
         self.pushed_GPIO[pin]= GPIO.input(pin) == GPIO.LOW
         #print(f"bouton {pin} a l'etat {self.pushed_GPIO[pin]}")
         self.synthese_button()
@@ -200,12 +181,12 @@ class GPIOController:
         if self.pushed_GPIO[self.pin_btn_love] or self.pushed_IHM[self.pin_btn_love]:
             self.blove = True #trigger reinitialise apres l'ecriture
     
-    def set_alarm_time(self, hour, minute):
-        """Définit l'heure du réveil"""
-        self.alarm_hour = max(0, min(23, hour))
-        self.alarm_minute = max(0, min(59, minute))
-        config.set("alarm", "hour", self.alarm_hour)
-        config.set("alarm", "minute", self.alarm_minute)
+    # def set_alarm_time(self, hour, minute):
+        # """Définit l'heure du réveil"""
+        # self.alarm_hour = max(0, min(23, hour))
+        # self.alarm_minute = max(0, min(59, minute))
+        # config.set("alarm", "hour", self.alarm_hour)
+        # config.set("alarm", "minute", self.alarm_minute)
     
     def check_alarm(self):
         """Vérifie si l'alarme doit sonner"""
@@ -213,10 +194,12 @@ class GPIOController:
             return False
         
         now = datetime.now()
-        if now.hour == self.alarm_hour and now.minute == self.alarm_minute:
-            if now.second == 0:  # Une seule fois par minute
-                self._trigger_alarm()
-                return True
+        current_minute = now.strftime("%Y-%m-%d %H:%M")
+        
+        if now.hour == self.alarm_hour and now.minute == self.alarm_minute and current_minute != self.last_alarm_triggered:
+            self.last_alarm_triggered = current_minute
+            self._trigger_alarm()
+            return True
         return False
     
     def _trigger_alarm(self):
@@ -228,9 +211,10 @@ class GPIOController:
         alarm_sound = os.path.join("music", "alarm.mp3")
         if os.path.exists(alarm_sound):
             self.audio_manager.play_music(alarm_sound)
-        # lancer la playlist_manager
-        self.music_mode = True
-        self.playlist_manager.start()
+        else:
+            # lancer la playlist_manager
+            self.music_mode = True
+            self.playlist_manager.start()
         #affichage et changement de mode
         self.current_mode = self.MODE_AFF_ALARM_ACTIVE
         self.display_manager.set_text("bEEP")
@@ -261,9 +245,10 @@ class GPIOController:
                     self.set_led("red",True,timer=100,blink=False)
                     
                 if self.music_mode and (self.bplus or self.bmoins):
-                    #print("appui sur le bouton plus")
+                    print("appui sur le bouton plus")
                     self.cpt_mode = 30
-                    self.display_manager.set_text(f"u{self.audio_manager.volume}")
+                    #self.display_manager.set_text
+                    print(f"u{self.audio_manager.volume}")
                     self.display_manager.set_mode(3)#??
                     self.current_mode = self.MODE_AFF_VOLUME
                 if self.bsnooze:
@@ -424,8 +409,8 @@ class GPIOController:
         last_config_save = 0
         while self.running:
             #on fait une boucle de 10ms pour quand un des boutons a ete appuye
-            if any(self.pushed_GPIO.values()) or any(self.pushed_IHM.values()):#si on a un bouton qui a ete pousse
-                pass
+            #if any(self.pushed_GPIO.values()) or any(self.pushed_IHM.values()):#si on a un bouton qui a ete pousse
+            #    pass
             #puis une fois sur 10 on lance la machine d'etat
             if self.cpt_run == 0:
                 self.cpt_run = 10
@@ -466,5 +451,5 @@ class GPIOController:
         self.running = False
         GPIO.cleanup([self.pin_btn_mode, self.pin_btn_alarm_set,
                       self.pin_btn_volume_down, self.pin_btn_volume_up,
-                      self.pin_btn_love,
+                      self.pin_btn_love,self.pin_led_orange,
                       self.pin_led_green, self.pin_led_red])

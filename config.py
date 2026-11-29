@@ -53,7 +53,8 @@ class Config:
                 "PIN_BTN_MODE": 25,
                 "PIN_BTN_LOVE": 12,
                 "PIN_LED_GREEN" :16,
-                "PIN_LED_RED": 20
+                "PIN_LED_RED": 20,
+                "PIN_LED_ORANGE": 21
             }
 
         }

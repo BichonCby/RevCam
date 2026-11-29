@@ -274,6 +274,7 @@ class GUIManager(QMainWindow):
     
     counter_update_signal = pyqtSignal(int)
     status_update_signal = pyqtSignal(str, str, str)  # (text, style_sheet)
+    led_update_signal = pyqtSignal(bool, bool,bool)
     
     def __init__(self, camera_manager, display_manager, audio_manager, gpio_controller, playlist_manager):
         super().__init__()
@@ -303,6 +304,7 @@ class GUIManager(QMainWindow):
         # etat des Led
         self.led1 = False
         self.led2 = False
+        self.led3 = False
 
         # les boutons ont les memes numero que sur le GPIO
         self.pin_btn_volume_up = config.get("GPIO", "PIN_BTN_VOLUME_UP")
@@ -319,6 +321,7 @@ class GUIManager(QMainWindow):
         self.counter_timer.start(200)  # Mise à jour toutes les 200 ms
         
         self.status_update_signal.connect(self.update_status)
+        self.led_update_signal.connect(self.set_led)
         
     def init_ui(self):
         central_widget = QWidget()
@@ -837,7 +840,7 @@ class GUIManager(QMainWindow):
     def next_song(self):
         self.playlist_manager.skip()
         
-    def set_led(self,led1,led2):
+    def set_led(self,led1,led2,led3):
         #print(f"led callback appele {led1} {led2}")
         if led1 and not self.led1:
             #self.greenled_label.setText("🟢green")
@@ -868,7 +871,8 @@ class GUIManager(QMainWindow):
                 border-radius: 10px;
                 border: 2px solid #00AA00;
             """)
-           
+        #TODO rajouter une led orange
+        
     def get_resolution_label(self,resol):
         return "800*600"
             

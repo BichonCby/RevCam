@@ -11,6 +11,7 @@ from playlist_manager import PlaylistManager
 
 from gui_manager import GUIManager
 from gpio_controller import GPIOController  # NOUVEAU
+from config import config
 
 class SurveillanceSystem:
     def __init__(self):
@@ -71,10 +72,11 @@ class SurveillanceSystem:
                     "color: green;"
                 )
 
-    def on_led_status(self,led1,led2):
+    def on_led_status(self,led1,led2,led3=False):
         #
         if self.gui:
-            self.gui.set_led(led1,led2)
+            self.gui.led_update_signal.emit(led1, led2, led3)
+            #self.gui.set_led(led1,led2)
             #print(f"led callback appele {led1} {led2}")
     
     def start_background_tasks(self):
@@ -103,6 +105,7 @@ class SurveillanceSystem:
         print("✅ Playlist arrêtée")
         # 2. Arrêter la caméra
         self.camera_manager.stop()
+        self.camera_thread.join(timeout=2)
         print("✅ Caméra arrêtée")
     
         # 3. Arrêter l'afficheur
@@ -112,14 +115,17 @@ class SurveillanceSystem:
         
         # 4. Arrêter le GPIO
         if hasattr(self, 'gpio_controller'):
-            self.gpio_controller.stop()
             self.gpio_thread.join(timeout=2)
+            self.gpio_controller.stop()
             print("✅ GPIO arrêté")
         
         # 5. Quitter le mixer Pygame proprement
         if hasattr(self.audio_manager, 'cleanup'):
             self.audio_manager.cleanup()
+        # 6. Sauvegareder la config si besoin
         
+        config.save()
+        print("✅ configuration sauvegardée")
         print("✅ Système arrêté proprement")
         
 def main():
