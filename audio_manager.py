@@ -9,7 +9,6 @@ class AudioManager:
         pygame.mixer.init()
         self.volume = config.get("audio", "volume")
         self.set_volume(self.volume)
-#        self.is_playing = False
     
     @property
     def is_playing(self):
@@ -25,7 +24,6 @@ class AudioManager:
         try:
             pygame.mixer.music.load(filepath)
             pygame.mixer.music.play()
-            #self.is_playing = True
             return True
         except Exception as e:
             print(f"Erreur audio: {e}")
@@ -34,7 +32,6 @@ class AudioManager:
     def stop_music(self):
         """Arrête la musique"""
         pygame.mixer.music.stop()
-        #self.is_playing = False
     
     def pause_music(self):
         """Met en pause"""
@@ -58,15 +55,15 @@ class AudioManager:
                 pygame.mixer.Sound(alert_path).play()
                 
     # 2. Méthode pour "réinitialiser" le mixer en cas de problème
-    def reset_mixer(self):
-        """Réinitialise le mixer pour éviter les crashes et saccades"""
-        if self.is_playing:
-            self.stop_music()
-        pygame.mixer.quit()
-        pygame.mixer.pre_init(frequency=44100, size=-16, channels=2, buffer=4096)
-        pygame.mixer.init()
-        self.set_volume(self.volume)
-        print("Mixer audio réinitialisé")
+    # def reset_mixer(self):
+        # """Réinitialise le mixer pour éviter les crashes et saccades"""
+        # if self.is_playing:
+            # self.stop_music()
+        # pygame.mixer.quit()
+        # pygame.mixer.pre_init(frequency=44100, size=-16, channels=2, buffer=4096)
+        # pygame.mixer.init()
+        # self.set_volume(self.volume)
+        # print("Mixer audio réinitialisé")
         
     def cleanup(self):
         """Nettoie le mixer proprement."""

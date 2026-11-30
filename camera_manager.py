@@ -5,7 +5,6 @@ import time
 import numpy as np
 from picamera2 import Picamera2
 from picamera2.encoders import H264Encoder, Quality
-from picamera2.outputs import FileOutput
 from libcamera import controls
 from picamera2.outputs import FfmpegOutput
 
@@ -20,7 +19,7 @@ class CameraManager:
         self.running = False
         self.recording = False
         self.encoder = None
-        self.recording_filepath = None
+        #self.recording_filepath = None
         self.camera_lock = threading.Lock()  # Verrou pour les accès caméra
         self.luminosity = 150
         self.camera_is_ON = config.get("camera", "active")
@@ -161,23 +160,7 @@ class CameraManager:
         else:
             self.full_camera_reset()
         print(f"etat camera {actif}")
-        
-    def update_camera_params(self):
-        """Met à jour les paramètres de la caméra"""
-        return # on supprime cette fonctionnalite pour passer en automatique
-        if self.camera:
-            try:
-                self.camera.set_controls({
-                    "Brightness": config.get("camera", "brightness"),
-                    "Contrast": config.get("camera", "contrast"),
-                    "Saturation": config.get("camera", "saturation"),
-                    "Sharpness": config.get("camera", "sharpness"),
-                    "ExposureTime": config.get("camera", "exposure_speed"),
-                    "AnalogueGain": config.get("camera", "iso") / 100
-                })
-            except:
-                pass
-    
+            
     def detect_motion(self, frame):
         """Détecte le mouvement"""
         # passage en niveau de gris
@@ -266,8 +249,6 @@ class CameraManager:
             
             with self.camera_lock:
                 output = FfmpegOutput(self.recording_filename, audio=False)
-                #self.current_recording = open(self.recording_filepath, 'wb')
-                #output = FileOutput(self.current_recording)
                 self.camera.start_recording(self.encoder, output)
                 self.recording = True
             
@@ -326,18 +307,23 @@ class CameraManager:
             return
         if not self.camera_is_ON:
             return False
+        
+        frame = None
+        capture_error = False
+        
         try:
-            frame = None
-            
             # Tentative de capture avec timeout implicite
             with self.camera_lock:
                 try:
                     frame = self.camera.capture_array()
                 except Exception as e:
                     print(f"Erreur capture_array: {e}")
-                    # Si la capture échoue, tenter de réinitialiser
-                    self.full_camera_reset()
-                    return False
+                    capture_error = True
+                    
+            # Si la capture échoue, tenter de réinitialiser
+            if capture_error:
+                self.full_camera_reset()
+                return False
             
             if frame is None:
                 return False

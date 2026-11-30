@@ -78,8 +78,8 @@ class TM1637DisplayWidget(QWidget):
         self.text_label.setAlignment(Qt.AlignCenter)
         self.text_label.setGeometry(0, 55, 200, 20)
     
-    def resizeEvent(self, event):
-        """Ajuste la position du label quand le widget est redimensionné"""
+    # def resizeEvent(self, event):
+        # """Ajuste la position du label quand le widget est redimensionné"""
         #super().resizeEvent(event)
         #self.text_label.setGeometry(0, self.height() - 18, self.width(), 15)
         
@@ -218,6 +218,7 @@ class VideoThread(QThread):
         self.camera_manager = camera_manager
         self.mode = "nopic"
         self.running = True
+        self.black_frame = np.zeros((800, 600, 3), dtype=np.uint8)
     
     def set_mode(self, mode):
         self.mode = mode
@@ -239,13 +240,13 @@ class VideoThread(QThread):
                             cv2.COLOR_GRAY2RGB
                         )
                 elif self.mode == "motion":
-                    frame = cv2.cvtColor(
-                        self.camera_manager.current_frame_detection,
-                        cv2.COLOR_GRAY2RGB
-                        )
+                    if self.camera_manager.current_frame_detection is not None:
+                        frame = cv2.cvtColor(
+                            self.camera_manager.current_frame_detection,
+                            cv2.COLOR_GRAY2RGB
+                            )
                 elif self.mode == "nopic":
-                    frame = np.zeros((800,600,3),dtype=np.uint8)
-                    #frame = self.camera_manager.current_frame_motion
+                    frame = self.black_frame
                 
                 if frame is not None:
                     if self.mode != "nopic" or not black_frame_prev:
@@ -318,7 +319,7 @@ class GUIManager(QMainWindow):
         # Configurez un timer dans l'interface pour demander le compteur
         self.counter_timer = QTimer()
         self.counter_timer.timeout.connect(self.request_counter_update)
-        self.counter_timer.start(200)  # Mise à jour toutes les 200 ms
+        self.counter_timer.start(500)  # Mise à jour toutes les 200 ms #chatGPT propose 500ms
         
         self.status_update_signal.connect(self.update_status)
         self.led_update_signal.connect(self.set_led)
@@ -399,12 +400,6 @@ class GUIManager(QMainWindow):
         
         self.tm1637_sim = TM1637DisplayWidget()
         container_layout.addWidget(self.tm1637_sim, 0, Qt.AlignCenter)
-        
-        # Label pour l'info texte
-        #self.tm1637_info = QLabel("Affichage synchronisé avec l'afficheur physique")
-        #self.tm1637_info.setStyleSheet("color: gray; font-size: 10px;")
-        #self.tm1637_info.setAlignment(Qt.AlignCenter)
-        #container_layout.addWidget(self.tm1637_info)
         
         left_layout.addWidget(tm1637_container)
         
@@ -494,24 +489,9 @@ class GUIManager(QMainWindow):
         self.volume_slider.valueChanged.connect(self.update_volume)
         audio_layout.addRow("Volume:", self.volume_slider)
         
-#        self.motion_sound_cb = QCheckBox()
-#        self.motion_sound_cb.setChecked(config.get("audio", "play_on_motion"))
-#        self.motion_sound_cb.stateChanged.connect(self.update_motion_sound)
-#        audio_layout.addRow("Son sur mouvement:", self.motion_sound_cb)
-        
+       
         audio_group.setLayout(audio_layout)
         right_layout.addWidget(audio_group)
-        
-        # Section Affichage TM1637
-        #display_group = QGroupBox("Affichage TM1637")
-        #display_layout = QFormLayout()
-        
-        #self.display_brightness = self.create_slider(0, 7, config.get("display", "brightness_tm1637"))
-        #self.display_brightness.valueChanged.connect(self.update_display_brightness)
-        #display_layout.addRow("Luminosité:", self.display_brightness)
-        
-        #display_group.setLayout(display_layout)
-        #right_layout.addWidget(display_group)
         
         # Boutons musique
         music_group = QGroupBox("Musique")
@@ -772,14 +752,6 @@ class GUIManager(QMainWindow):
         self.audio_manager.set_volume(value / 100)
         config.set("audio", "volume", value / 100)
     
-#    def update_motion_sound(self, state):
-#        config.set("audio", "play_on_motion", state == Qt.Checked)
-    
-    #def update_display_brightness(self):
-    #    value = int(self.get_slider_value(self.display_brightness))
-    #    config.set("display", "brightness_tm1637", value)
-    #    self.display_manager.set_brightness(value)
-
     def play_music(self):
         filepath, _ = QFileDialog.getOpenFileName(
             self, "Choisir un fichier audio", "music/", 
