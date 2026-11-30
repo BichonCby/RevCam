@@ -1,11 +1,13 @@
 # gui_manager.py - Version complète corrigée
-import sys
+#import sys
 import cv2
 import numpy as np
-from PyQt5.QtWidgets import *
 from PyQt5.QtCore import *
 from PyQt5.QtGui import *
+from PyQt5.QtWidgets import *
+
 from config import config
+
 
 class TM1637DisplayWidget(QWidget):
     """Widget qui simule l'affichage du TM1637"""
@@ -50,9 +52,9 @@ class TM1637DisplayWidget(QWidget):
         'o': [0,0,1,1,1,0,1],
         'O': [1,1,1,1,1,1,0],
         'l': [0,0,0,0,1,1,0],
-        'L': [0,0,0,1,1,1,0],
         'Y': [0,1,1,1,0,1,1],
         'n': [0,0,1,0,1,0,1]
+        
     }
     
     def __init__(self, parent=None):
@@ -130,8 +132,8 @@ class TM1637DisplayWidget(QWidget):
         digit_height = min(digit_height, 65)
         
         # Recalculer la position de départ pour centrer
-        total_digits_width = (digit_width * 4) + colon_width
-        start_x = (w - total_digits_width) // 2
+        #total_digits_width = (digit_width * 4) + colon_width
+        #start_x = (w - total_digits_width) // 2
         
         # Couleurs
         intensity = 30 + (self.brightness * 20)  # 30 à 170

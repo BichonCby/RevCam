@@ -1,6 +1,7 @@
 import threading
 import time
-import RPi.GPIO as GPIO
+
+from RPi import GPIO
 
 from display_manager import DisplayManager
 from gpio_controller import GPIOController

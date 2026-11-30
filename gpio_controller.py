@@ -1,10 +1,12 @@
 # gpio_controller.py
-#import threading
-import time
 import os
-import RPi.GPIO as GPIO
+import time
 from datetime import datetime
+
+from RPi import GPIO
+
 from config import config
+
 
 class GPIOController:
     """Gestion des boutons physiques et LEDs"""
@@ -109,7 +111,7 @@ class GPIOController:
             self.timer_blink = 5 #A mettre en config? TODO
             self.state_blink = not self.state_blink
         # pour chaque LED, on gere un auto-clear et un blink
-        for i in {"green","red"}:
+        for i in ("green","red","orange"):
             if self.led[i]["timer"] > 0:
                 self.led[i]["timer"] -= 1
             if self.led[i]["timer"] == 0:
@@ -257,7 +259,7 @@ class GPIOController:
                         self.playlist_manager.start()
                     else:
                         self.playlist_manager.stop()
-                    txt = f"PLAY" if self.music_mode else "OFF"
+                    txt = "PLAY" if self.music_mode else "OFF"
                     self.display_manager.set_text(txt)
                     self.display_manager.set_mode(3)
                     self.current_mode = self.MODE_AFF_MUSIC
@@ -330,7 +332,7 @@ class GPIOController:
                             self.playlist_manager.start()
                         else:
                             self.playlist_manager.stop()
-                        txt = f"PLAY" if self.music_mode else "OFF"
+                        txt = "PLAY" if self.music_mode else "OFF"
                         self.display_manager.set_text(txt)
                         self.display_manager.set_mode(3)
                         self.cpt_mode = 40

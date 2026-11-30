@@ -1,17 +1,19 @@
 # camera_manager.py - Version avec réinitialisation complète
 
+import os
 import threading
 import time
-import numpy as np
-from picamera2 import Picamera2
-from picamera2.encoders import H264Encoder, Quality
-from libcamera import controls
-from picamera2.outputs import FfmpegOutput
+from datetime import datetime
 
 import cv2
-from datetime import datetime
-import os
+import numpy as np
+from libcamera import controls
+from picamera2 import Picamera2
+from picamera2.encoders import H264Encoder, Quality
+from picamera2.outputs import FfmpegOutput
+
 from config import config
+
 
 class CameraManager:
     def __init__(self, recording_callback=None, motion_callback=None):
@@ -59,8 +61,8 @@ class CameraManager:
                 try:
                     self.camera.stop()
                     self.camera.close()
-                except Exception:
-                    pass
+                except Exception as e:
+                    print(f"[CameraManager] Erreur lors de l'init camera : {e}")
                 self.camera = None
 
 
@@ -249,7 +251,7 @@ class CameraManager:
             
             with self.camera_lock:
                 output = FfmpegOutput(self.recording_filename, audio=False)
-                self.camera.start_recording(self.encoder, output)
+                self.camera.start_recording(self.encoder, output,quality=self.quality)
                 self.recording = True
             
             if self.recording_callback:
@@ -386,7 +388,7 @@ class CameraManager:
             try:
                 self.camera.stop()
                 self.camera.close()
-            except Exception:
-                pass
+            except Exception as e:
+                print(f"Erreur dans stop camera: {e}")
         self.camera = None
         self.camera_available = False

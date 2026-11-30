@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 # main.py
-
 import sys
 import threading
-from PyQt5.QtWidgets import QApplication
-from camera_manager import CameraManager
-from display_manager import DisplayManager
-from audio_manager import AudioManager
-from playlist_manager import PlaylistManager 
 
-from gui_manager import GUIManager
-from gpio_controller import GPIOController  # NOUVEAU
+from PyQt5.QtWidgets import QApplication
+
+from audio_manager import AudioManager
+from camera_manager import CameraManager
 from config import config
+from display_manager import DisplayManager
+from gpio_controller import GPIOController  # NOUVEAU
+from gui_manager import GUIManager
+from playlist_manager import PlaylistManager
+
 
 class SurveillanceSystem:
     def __init__(self):
@@ -73,7 +74,7 @@ class SurveillanceSystem:
                 )
 
     def on_led_status(self,led1,led2,led3=False):
-        #
+        # Si
         if self.gui:
             self.gui.led_update_signal.emit(led1, led2, led3)
             #self.gui.set_led(led1,led2)

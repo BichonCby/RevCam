@@ -1,7 +1,10 @@
 # audio_manager.py
-import pygame
 import os
+
+import pygame
+
 from config import config
+
 
 class AudioManager:
     def __init__(self):

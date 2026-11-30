@@ -2,6 +2,7 @@
 import json
 import os
 
+
 class Config:
     def __init__(self, config_file="config.json"):
         self.config_file = config_file

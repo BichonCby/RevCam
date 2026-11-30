@@ -1,11 +1,10 @@
 # playlist_manager.py
-import os
-import json
 import glob
+import json
+import os
 import random
-from threading import Thread, Event
-import time
-from audio_manager import AudioManager
+from threading import Event, Thread
+
 
 class PlaylistManager:
     def __init__(self, audio_manager, music_dir="music"):
@@ -116,8 +115,8 @@ class PlaylistManager:
             return
 
         # Si aucun morceau n'est sélectionné, commence par le premier
-        if self.current_index < 0:
-            self.current_index = 0
+        self.current_index = max (0,self.current_index)
+        
 
         self.is_playing = True
         self.stop_event.clear()

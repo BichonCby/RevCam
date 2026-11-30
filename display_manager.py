@@ -1,8 +1,10 @@
 # display_manager.py
-import time
 import threading
+import time
 from datetime import datetime
+
 import tm1637
+
 
 class DisplayManager:
     def __init__(self, clk_pin=23, dio_pin=24):
