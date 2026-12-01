@@ -5,6 +5,7 @@ import os
 
 class Config:
     def __init__(self, config_file="config.json"):
+        print("entree dans la config")
         self.config_file = config_file
         self.save_needed = False
         self.default_config = {

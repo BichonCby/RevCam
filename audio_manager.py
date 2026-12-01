@@ -8,6 +8,7 @@ from config import config
 
 class AudioManager:
     def __init__(self):
+        print("entree dans audiomanager")
         pygame.mixer.pre_init(frequency=44100, size=-16, channels=2, buffer=4096)
         pygame.mixer.init()
         self.volume = config.get("audio", "volume")
@@ -47,6 +48,7 @@ class AudioManager:
     def set_volume(self, volume):
         """Règle le volume (0.0 à 1.0)"""
         self.volume = max(0.0, min(1.0, volume))
+        print(f"volume positionne a {self.volume}")
         pygame.mixer.music.set_volume(self.volume)
     
     def play_alert(self):

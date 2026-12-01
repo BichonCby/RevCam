@@ -1,5 +1,7 @@
 # gui_manager.py - Version complète corrigée
 #import sys
+from typing import ClassVar
+
 import cv2
 import numpy as np
 from PyQt5.QtCore import *
@@ -23,7 +25,7 @@ class TM1637DisplayWidget(QWidget):
     #  |     |
     #  ---3---
     
-    SEGMENT_MAP = {
+    SEGMENT_MAP: ClassVar[dict[str, list[int]]] = {
         '0': [1,1,1,1,1,1,0],
         '1': [0,1,1,0,0,0,0],
         '2': [1,1,0,1,1,0,1],

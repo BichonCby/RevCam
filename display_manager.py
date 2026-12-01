@@ -17,6 +17,7 @@ class DisplayManager:
         self.mode = 'init'
         self.texte = "8888"
         self.colon = True
+        self.text_prev = None
         
     def show_time(self):
         """Affiche l'heure courante"""
@@ -32,15 +33,18 @@ class DisplayManager:
         self.mode = mode
         
     def set_text(self,text):
+        if text == self.text_prev:
+            return
+        self.text_prev = text
         print(f"ecriture texte {text}")
         if len(text) > 4:
             text = text[:4]
         self.texte = text
         self.colon = False
         
-        self.show_message(self.texte)
+        self._show_message(self.texte)
         
-    def show_message(self, text):
+    def _show_message(self, text):
         """Affiche un message temporaire"""
         if len(text) > 4:
             text = text[:4]
@@ -71,7 +75,7 @@ class DisplayManager:
                     self.show_time()
                     last_second = now.second
             else:
-                self.show_message(self.texte)
+                self.set_text(self.texte)
             time.sleep(0.1)
     
     def stop(self):

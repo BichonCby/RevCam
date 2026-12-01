@@ -140,7 +140,7 @@ class GPIOController:
                 self.set_led("red",True)
                 if self.display_manager:
                     pass
-                    #self.display_manager.show_message("LOW", 2)
+                    #self.display_manager.set_text("LOW", 2)
                 return False
             return True
         except Exception as e:
@@ -224,7 +224,7 @@ class GPIOController:
         self.cpt_mode = 50
         # Afficher sur TM1637
         if self.display_manager:
-            self.display_manager.show_message("ALRM", 3)
+            self.display_manager.set_text("ALRM", 3)
     
     def state_machine_mode(self):
         #print(f"appel machine etats {self.current_mode} et cpt {self.cpt_mode}")
@@ -339,7 +339,7 @@ class GPIOController:
                 if self.music_mode and (self.bplus or self.bmoins):
                     #print("appui sur le bouton plus")
                     self.cpt_mode = 30
-                    self.display_manager.set_text(f"u{self.audio_manager.volume}")
+                    self.display_manager.set_text(f"u{int(100*self.audio_manager.volume)}")
                     self.display_manager.set_mode(3)#??
                     self.current_mode = self.MODE_AFF_VOLUME
                         
@@ -355,9 +355,10 @@ class GPIOController:
                     config.set("audio", "volume", new_volume)
                     if self.display_manager:
                         volume_percent = int(new_volume * 100)
+                        print(f"volume en pourcent {volume_percent}")
                         self.display_manager.set_text(f"u{volume_percent}")
                         self.display_manager.set_mode(3)#??
-                        self.display_manager.show_message(f"u{volume_percent}", 1)                    
+                                        
                 if self.cpt_mode == 0:
                     self.current_mode = self.MODE_AFF_NORMAL
                     self.display_manager.set_mode(self.current_mode)
